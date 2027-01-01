@@ -70,20 +70,21 @@ NODE_ENV=production PORT=3000 HOST=0.0.0.0 npm start
 
 ---
 
-## 5. Catatan Build Homedroid (`bun install` / `EACCES`)
+## 5. Catatan Build Homedroid (`bun install` / `npm ci`)
 
-Repositori ini sudah menyertakan `bunfig.toml` dengan konfigurasi:
-```toml
-[install]
-linker = "hoisted"
-backend = "copyfile"
-saveLockfile = false
-```
-Setelan tersebut mencegah Bun memanggil `hardlink`/`symlink` terisolasi yang kerap diblokir dengan error `EACCES: Permission denied` pada filesystem Android/PRoot (`/srv/...`). Jika deploy sebelumnya terhenti setengah jalan dan meninggalkan sisa folder terkunci di server Homedroid, hapus folder `node_modules` lama lalu jalankan instalasi ulang:
+### Jika Homedroid menggunakan Bun (`bun install` / `EACCES`)
+Repositori ini menyertakan `bunfig.toml` dengan konfigurasi `linker = "hoisted"`, `backend = "copyfile"`, dan `saveLockfile = false` untuk mencegah error `EACCES` akibat hardlink/symlink di `/srv/...`. Jika deploy sebelumnya terhenti setengah jalan, hapus sisa folder lama di server:
 
 ```bash
 rm -rf /srv/prenovia/node_modules
 bun install
 bun run build
 ```
+
+### Jika Homedroid menggunakan Node.js (`npm ci`)
+Pastikan file `package-lock.json` ikut ter-commit dan ter-push ke GitHub bersama `package.json`, lalu isi kolom perintah di Homedroid **secara terpisah** (jangan gabungkan dengan `&&` atau argumen tambahan di perintah `npm ci`, karena npm 11 akan langsung menolak dengan pesan `Usage: npm ci`):
+- **Install Command**: `npm ci`
+- **Build Command**: `npm run build`
+- **Start Command**: `npm start`
+
 
