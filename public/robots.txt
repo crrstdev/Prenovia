@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /akun
+Disallow: /reset-password
+Disallow: /api/
+
+Sitemap: /sitemap.xml

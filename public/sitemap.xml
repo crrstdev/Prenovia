@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>/id</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>/en</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>/id/fitur</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/fitur" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/features" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/en/features</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/fitur" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/features" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/id/kesuburan</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/kesuburan" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/fertility" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/en/fertility</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/kesuburan" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/fertility" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/id/kehamilan</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/kehamilan" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/pregnancy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/en/pregnancy</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/kehamilan" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/pregnancy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/id/edukasi</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/edukasi" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/education" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/en/education</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/edukasi" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/education" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>/id/komunitas</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/komunitas" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/community" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>/en/community</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/komunitas" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/community" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>/id/tentang-kami</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/tentang-kami" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/about" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>/en/about</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/tentang-kami" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/about" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>/id/kontak</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/kontak" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/contact" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>/en/contact</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="/id/kontak" />
+    <xhtml:link rel="alternate" hreflang="en" href="/en/contact" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>

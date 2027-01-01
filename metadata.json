@@ -1,0 +1,6 @@
+{
+  "name": "PRENOVIA — Your Journey to Motherhood",
+  "description": "Platform resmi pendamping kesuburan, perencanaan kehamilan, pemantauan kehamilan, dan edukasi kesehatan ibu berbasis sumber medis terpercaya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

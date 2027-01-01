@@ -1,0 +1,55 @@
+:root {
+  --prenovia-ivory: #f9f6f2;
+  --prenovia-white: #ffffff;
+  --prenovia-rose: #d9a0a9;
+  --prenovia-rose-deep: #9e5863;
+  --prenovia-rose-tint: #f5ebed;
+  --prenovia-lilac: #e9dfea;
+  --prenovia-charcoal: #51464b;
+  --prenovia-charcoal-deep: #3a3135;
+  --prenovia-gray: #898184;
+  --prenovia-border: #e6ded8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    color: var(--prenovia-charcoal);
+    background-color: var(--prenovia-ivory);
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: 'Playfair Display', Georgia, serif;
+    text-wrap: balance;
+  }
+
+  h3,
+  .font-ui {
+    font-family: 'DM Sans', 'Manrope', system-ui, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--prenovia-rose-deep);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
