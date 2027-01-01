@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Deny all unencrypted HTTP traffic in production -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Enforce TLS and system trust store for Homedroid / production PRENOVIA API -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">prenovia.id</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+        <!--
+            For dedicated production domains, add your leaf/intermediate SPKI SHA-256 pin-set here:
+            <pin-set expiration="2028-01-01">
+                <pin digest="SHA-256">REPLACE_WITH_PRIMARY_SPKI_SHA256_BASE64==</pin>
+                <pin digest="SHA-256">REPLACE_WITH_BACKUP_SPKI_SHA256_BASE64==</pin>
+            </pin-set>
+        -->
+    </domain-config>
+</network-security-config>

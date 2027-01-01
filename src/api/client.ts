@@ -25,6 +25,24 @@ interface RequestOptions {
   retryCount?: number;
 }
 
+function getCookieValue(name: string): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const eqIndex = part.indexOf('=');
+    if (eqIndex === -1) continue;
+    const key = part.slice(0, eqIndex).trim();
+    if (key === name) {
+      try {
+        return decodeURIComponent(part.slice(eqIndex + 1).trim());
+      } catch {
+        return part.slice(eqIndex + 1).trim();
+      }
+    }
+  }
+  return null;
+}
+
 function isRetriableError(status: number, method: string): boolean {
   if (method !== 'GET') return false;
   return status === 0 || status === 502 || status === 503 || status === 504;
@@ -40,13 +58,19 @@ async function tryRefreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
     try {
+      const headers: Record<string, string> = {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Content-Type': 'application/json',
+      };
+      const csrfToken = getCookieValue('prenovia_csrf');
+      if (csrfToken) {
+        headers['X-CSRF-Token'] = csrfToken;
+      }
+
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          'Content-Type': 'application/json',
-        },
+        headers,
       });
       return res.ok;
     } catch {
@@ -71,13 +95,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-      // Request interceptor headers
       const headers: Record<string, string> = {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
       };
       if (options.body !== undefined) {
         headers['Content-Type'] = 'application/json';
+      }
+      if (method !== 'GET') {
+        const csrfToken = getCookieValue('prenovia_csrf');
+        if (csrfToken) {
+          headers['X-CSRF-Token'] = csrfToken;
+        }
       }
 
       const response = await fetch(url, {
@@ -90,7 +119,6 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
       window.clearTimeout(timer);
 
-      // Response interceptor: handle 401 refresh once
       if (
         response.status === 401 &&
         !options.skipAuthRefresh &&

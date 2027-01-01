@@ -14,6 +14,7 @@ export type RouteKey =
   | 'forgot'
   | 'reset'
   | 'account'
+  | 'security'
   | 'privacy'
   | 'terms'
   | 'medical';
@@ -32,6 +33,7 @@ const ROUTE_TABLE: Record<RouteKey, { id: string; en: string }> = {
   forgot: { id: '/id/forgot-password', en: '/en/forgot-password' },
   reset: { id: '/id/reset-password', en: '/en/reset-password' },
   account: { id: '/id/akun', en: '/en/account' },
+  security: { id: '/id/keamanan', en: '/en/security' },
   privacy: { id: '/id/kebijakan-privasi', en: '/en/privacy-policy' },
   terms: { id: '/id/syarat-ketentuan', en: '/en/terms' },
   medical: { id: '/id/disclaimer-medis', en: '/en/medical-disclaimer' },
@@ -52,6 +54,7 @@ const LEGACY_ALIASES: Record<string, RouteKey> = {
   '/forgot-password': 'forgot',
   '/reset-password': 'reset',
   '/akun': 'account',
+  '/keamanan': 'security',
   '/kebijakan-privasi': 'privacy',
   '/syarat-ketentuan': 'terms',
   '/disclaimer-medis': 'medical',

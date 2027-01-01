@@ -44,6 +44,9 @@ const ResetPasswordPage = lazy(() =>
 const AccountPage = lazy(() =>
   import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })),
 );
+const SecurityDashboardPage = lazy(() =>
+  import('./pages/SecurityDashboardPage').then((m) => ({ default: m.SecurityDashboardPage })),
+);
 const LegalPage = lazy(() =>
   import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })),
 );
@@ -96,6 +99,7 @@ export default function App() {
                 <Route path="/id/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/id/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/id/akun" element={<AccountPage />} />
+                <Route path="/id/keamanan" element={<SecurityDashboardPage />} />
                 <Route path="/id/kebijakan-privasi" element={<LegalPage variant="privacy" />} />
                 <Route path="/id/syarat-ketentuan" element={<LegalPage variant="terms" />} />
                 <Route path="/id/disclaimer-medis" element={<LegalPage variant="medical" />} />
@@ -115,6 +119,7 @@ export default function App() {
                 <Route path="/en/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/en/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/en/account" element={<AccountPage />} />
+                <Route path="/en/security" element={<SecurityDashboardPage />} />
                 <Route path="/en/privacy-policy" element={<LegalPage variant="privacy" />} />
                 <Route path="/en/terms" element={<LegalPage variant="terms" />} />
                 <Route path="/en/medical-disclaimer" element={<LegalPage variant="medical" />} />
@@ -133,6 +138,7 @@ export default function App() {
                 <Route path="/forgot-password" element={<Navigate to="/id/forgot-password" replace />} />
                 <Route path="/reset-password" element={<Navigate to="/id/reset-password" replace />} />
                 <Route path="/akun" element={<Navigate to="/id/akun" replace />} />
+                <Route path="/keamanan" element={<Navigate to="/id/keamanan" replace />} />
                 <Route path="/kebijakan-privasi" element={<Navigate to="/id/kebijakan-privasi" replace />} />
                 <Route path="/syarat-ketentuan" element={<Navigate to="/id/syarat-ketentuan" replace />} />
                 <Route path="/disclaimer-medis" element={<Navigate to="/id/disclaimer-medis" replace />} />

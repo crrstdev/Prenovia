@@ -1,86 +1,79 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { PasswordInputWithStrength } from '../components/common/PasswordInputWithStrength';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLocale } from '../hooks/useLocale';
 import { authService } from '../services/authService';
+import { evaluatePasswordStrength } from '../utils/passwordPolicy';
 
 export const ResetPasswordPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { locale, pathFor } = useLocale();
   const isEn = locale === 'en';
+
+  const [email, setEmail] = useState(searchParams.get('email') || '');
+  const [token, setToken] = useState(searchParams.get('token') || '');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const resetSchema = useMemo(
-    () =>
-      z
-        .object({
-          email: z
-            .string()
-            .trim()
-            .email(isEn ? 'Invalid email format' : 'Format email tidak valid')
-            .max(120),
-          token: z
-            .string()
-            .trim()
-            .min(6, isEn ? 'Reset token is required' : 'Token reset wajib diisi')
-            .max(128),
-          newPassword: z
-            .string()
-            .min(8, isEn ? 'New password min. 8 characters' : 'Kata sandi baru minimal 8 karakter')
-            .max(72)
-            .regex(/[A-Za-z]/, isEn ? 'Must include a letter' : 'Harus mengandung minimal 1 huruf')
-            .regex(/[0-9]/, isEn ? 'Must include a number' : 'Harus mengandung minimal 1 angka'),
-          confirmPassword: z.string(),
-        })
-        .refine((data) => data.newPassword === data.confirmPassword, {
-          message: isEn ? 'Passwords do not match' : 'Konfirmasi kata sandi tidak cocok',
-          path: ['confirmPassword'],
-        }),
-    [isEn],
-  );
-
-  type ResetFormValues = z.infer<typeof resetSchema>;
 
   useDocumentMeta({
     title: isEn ? 'Reset Password | PRENOVIA' : 'Atur Ulang Kata Sandi | PRENOVIA',
     description: isEn
-      ? 'Set a strong new password for your PRENOVIA account.'
-      : 'Tetapkan kata sandi baru yang aman untuk akun PRENOVIA Anda.',
+      ? 'Set a strong new passphrase for your PRENOVIA account.'
+      : 'Tetapkan kata sandi baru yang kuat untuk akun PRENOVIA Anda.',
     canonicalPath: pathFor('reset'),
   });
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<ResetFormValues>({
-    resolver: zodResolver(resetSchema),
-    defaultValues: {
-      email: searchParams.get('email') || '',
-      token: searchParams.get('token') || '',
-      newPassword: '',
-      confirmPassword: '',
-    },
-  });
+  const strength = useMemo(
+    () => evaluatePasswordStrength(newPassword, { email }),
+    [newPassword, email],
+  );
 
-  const onSubmit = async (values: ResetFormValues) => {
+  const handleResetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
     setErrorMsg(null);
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg(isEn ? 'Invalid email format.' : 'Format email tidak valid.');
+      return;
+    }
+    if (token.trim().length < 12) {
+      setErrorMsg(isEn ? 'Reset token is invalid or incomplete.' : 'Token reset tidak valid atau belum lengkap.');
+      return;
+    }
+    if (!strength.valid) {
+      setErrorMsg(
+        isEn
+          ? strength.messageEn || 'New password does not meet policy.'
+          : strength.messageId || 'Kata sandi baru belum memenuhi kebijakan keamanan.',
+      );
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMsg(isEn ? 'Passwords do not match.' : 'Konfirmasi kata sandi tidak cocok.');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       const res = await authService.resetPassword({
-        email: values.email,
-        token: values.token,
-        newPassword: values.newPassword,
+        email: trimmedEmail,
+        token: token.trim(),
+        newPassword,
       });
       setSuccessMessage(
         res.message ||
           (isEn
-            ? 'Password updated successfully. Please sign in with your new password.'
-            : 'Kata sandi berhasil diperbarui. Silakan masuk dengan sandi baru Anda.'),
+            ? 'Password updated successfully. All prior device sessions were revoked.'
+            : 'Kata sandi berhasil diperbarui dan seluruh sesi perangkat lama telah dihentikan.'),
       );
     } catch (err) {
       setErrorMsg(
@@ -90,6 +83,8 @@ export const ResetPasswordPage: React.FC = () => {
             ? 'Unable to update password.'
             : 'Gagal memperbarui kata sandi.',
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -106,8 +101,8 @@ export const ResetPasswordPage: React.FC = () => {
             </h1>
             <p className="text-sm text-[#51464B]/80">
               {isEn
-                ? 'Enter your recovery token along with a strong new password.'
-                : 'Masukkan token pemulihan beserta kata sandi baru yang kuat.'}
+                ? 'Enter your single-use recovery token and set a strong new passphrase (15+ characters).'
+                : 'Masukkan token pemulihan sekali pakai beserta kata sandi baru minimal 15 karakter.'}
             </p>
           </div>
 
@@ -132,7 +127,7 @@ export const ResetPasswordPage: React.FC = () => {
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+            <form onSubmit={handleResetSubmit} noValidate className="space-y-4">
               <div>
                 <label htmlFor="reset-email" className="block text-sm font-medium text-[#51464B] mb-1.5">
                   {isEn ? 'Email Address' : 'Alamat Email'}
@@ -140,12 +135,10 @@ export const ResetPasswordPage: React.FC = () => {
                 <input
                   id="reset-email"
                   type="email"
-                  {...register('email')}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DED8] text-sm text-[#51464B] focus:border-[#9E5863] outline-none"
                 />
-                {errors.email && (
-                  <p className="text-xs text-[#9E5863] mt-1">{errors.email.message}</p>
-                )}
               </div>
 
               <div>
@@ -155,44 +148,44 @@ export const ResetPasswordPage: React.FC = () => {
                 <input
                   id="reset-token"
                   type="text"
-                  {...register('token')}
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DED8] text-sm font-mono-tabular text-[#51464B] focus:border-[#9E5863] outline-none"
                 />
-                {errors.token && (
-                  <p className="text-xs text-[#9E5863] mt-1">{errors.token.message}</p>
-                )}
               </div>
 
-              <div>
-                <label htmlFor="reset-new-password" className="block text-sm font-medium text-[#51464B] mb-1.5">
-                  {isEn ? 'New Password' : 'Kata Sandi Baru'}
-                </label>
-                <input
-                  id="reset-new-password"
-                  type="password"
-                  placeholder={isEn ? 'Min. 8 chars + number' : 'Min. 8 karakter + angka'}
-                  {...register('newPassword')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DED8] text-sm text-[#51464B] focus:border-[#9E5863] outline-none"
-                />
-                {errors.newPassword && (
-                  <p className="text-xs text-[#9E5863] mt-1">{errors.newPassword.message}</p>
-                )}
-              </div>
+              <PasswordInputWithStrength
+                id="reset-new-password"
+                label={isEn ? 'New Password / Passphrase' : 'Kata Sandi Baru'}
+                value={newPassword}
+                onChange={setNewPassword}
+                isEn={isEn}
+                identityHints={{ email }}
+                showStrengthMeter
+              />
 
-              <div>
-                <label htmlFor="reset-confirm" className="block text-sm font-medium text-[#51464B] mb-1.5">
+              <div className="space-y-1.5">
+                <label htmlFor="reset-confirm" className="block text-sm font-medium text-[#51464B]">
                   {isEn ? 'Confirm New Password' : 'Konfirmasi Kata Sandi Baru'}
                 </label>
-                <input
-                  id="reset-confirm"
-                  type="password"
-                  placeholder={isEn ? 'Repeat new password' : 'Ulangi kata sandi baru'}
-                  {...register('confirmPassword')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DED8] text-sm text-[#51464B] focus:border-[#9E5863] outline-none"
-                />
-                {errors.confirmPassword && (
-                  <p className="text-xs text-[#9E5863] mt-1">{errors.confirmPassword.message}</p>
-                )}
+                <div className="relative">
+                  <input
+                    id="reset-confirm"
+                    type={showConfirm ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder={isEn ? 'Repeat new password' : 'Ulangi kata sandi baru'}
+                    className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-[#E6DED8] text-sm text-[#51464B] focus:border-[#9E5863] outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((prev) => !prev)}
+                    aria-label={isEn ? 'Toggle password visibility' : 'Tampilkan atau sembunyikan sandi'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#898184] hover:text-[#51464B] cursor-pointer"
+                  >
+                    {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <button

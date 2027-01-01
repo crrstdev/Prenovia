@@ -124,6 +124,11 @@ export const Footer: React.FC = () => {
                   {t.footer.medicalLink}
                 </Link>
               </li>
+              <li>
+                <Link to={pathFor('security')} className="hover:text-[#9E5863] transition-colors">
+                  {locale === 'en' ? 'Security & Audit' : 'Keamanan Platform'}
+                </Link>
+              </li>
             </ul>
             <div className="pt-2 flex items-center gap-4 text-xs font-ui font-medium text-[#898184]">
               <a

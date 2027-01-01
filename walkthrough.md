@@ -1,0 +1,18 @@
+# Security Summary
+
+PRENOVIA's authentication, maternal health sync, database, and web/mobile client layers have been audited and hardened end-to-end:
+
+1. **Password Storage & Policy**: Upgraded password hashing to **Argon2id** (`argon2`) with per-user cryptographic salts and transparent rehash upgrades for legacy hashes, paired with a minimum 15-character passphrase policy (up to 128 characters, paste-friendly, and checked against compromised/predictable/identity-leaking passwords).
+2. **Brute Force, Stuffing & Bot Defense**: Implemented SQLite-backed (with optional Redis REST multi-instance support) distributed rate limiting across IP, `/24` subnet, account email hash, and device fingerprint, progressive delays, escalating temporary lockouts (never permanent DoS locks), rolling credential-stuffing and password-spraying detectors, adaptive single-use challenge verification, and anti-bot honeypots.
+3. **Session & CSRF Protection**: Sessions run over `HttpOnly` cookies with `X-CSRF-Token` double-submit validation, `Origin`/`Referer` verification, sliding idle + absolute timeouts, session ID regeneration on elevation, refresh token rotation with family-wide reuse revocation, and zero credentials or auth tokens in `localStorage`.
+4. **Maternal Health Encryption & Anti-IDOR**: Sensitive health records (`/sync/push`, `/sync/pull`) and TOTP MFA secrets are encrypted at rest using **AES-256-GCM** with unique 96-bit nonces and key separation (`ENCRYPTION_KEY`), protected by strict object-level user ownership checks.
+5. **XSS, SQL Injection, Admin MFA & Audit Monitoring**: Replaced JSON storage with parameterized prepared SQLite queries (`node:sqlite`), added `DOMPurify` + strict `http:`/`https:` URL validation + CSP/Trusted Types headers, enforced RFC 6238 TOTP MFA for administrator audit console access (`/id/keamanan`), and added encrypted database backups.
+
+## PoC Verification
+
+- **Argon2id & 15-Character Passphrase Enforcement**: Submitting a 14-character or compromised password to `POST /api/v1/auth/register` fails with HTTP `400`; registering with a 64+ character passphrase succeeds with HTTP `201` and stores a `$argon2id$` PHC hash in SQLite `users.password_hash`.
+- **Anti-Account-Enumeration & Mass Assignment**: Sending `role: "admin"` during `POST /api/v1/auth/register` is ignored (server stores `role = 'member'`), and re-registering an existing email returns a generic HTTP `201` response without exposing account existence.
+- **CSRF Double-Submit & CORS Enforcement**: Sending a `POST` request without `X-Requested-With: XMLHttpRequest`, with a mismatched `X-CSRF-Token`, or an `OPTIONS` preflight from an untrusted `Origin` is rejected with HTTP `403`.
+- **Refresh Token Reuse Detection**: Calling `POST /api/v1/auth/refresh` issues a new refresh token; replaying the previously rotated refresh token immediately revokes the entire token family (`REFRESH_TOKEN_REUSE_DETECTED`) and returns HTTP `401` on all subsequent uses.
+- **AES-256-GCM Health Vault & IDOR Isolation**: Pushing a health record via `POST /api/v1/sync/push` persists ciphertext (`v1.<iv>.<tag>.<ciphertext>`) in `health_records.encrypted_payload` with zero plaintext leakage in raw SQLite bytes; a second authenticated account receives `0` records on `GET /api/v1/sync/pull` and `404` when attempting `DELETE /api/v1/sync/records/:id`.
+- **Brute Force Lockout & OTP Attempt Limits**: Exceeding 5 failed email OTP attempts invalidates the active code and returns HTTP `429`; exceeding 5 failed password logins triggers an escalating temporary lockout (`429`) and logs `TEMPORARY_LOCKOUT_TRIGGERED` in `security_events`.

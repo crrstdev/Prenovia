@@ -15,6 +15,7 @@ export const ForgotPasswordPage: React.FC = () => {
   const [demoToken, setDemoToken] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [honeypotWebsite, setHoneypotWebsite] = useState('');
 
   const forgotSchema = useMemo(
     () =>
@@ -50,7 +51,7 @@ export const ForgotPasswordPage: React.FC = () => {
     setErrorMsg(null);
     setNotice(null);
     try {
-      const res = await authService.forgotPassword(values.email);
+      const res = await authService.forgotPassword(values.email, honeypotWebsite);
       setSubmittedEmail(values.email);
       setDemoToken(res.data.resetDemoToken || null);
       setNotice(
@@ -83,8 +84,8 @@ export const ForgotPasswordPage: React.FC = () => {
             </h1>
             <p className="text-sm text-[#51464B]/80">
               {isEn
-                ? 'Enter your registered PRENOVIA email address to receive a password recovery token.'
-                : 'Masukkan alamat email akun PRENOVIA Anda untuk mendapatkan token pemulihan kata sandi.'}
+                ? 'Enter your registered PRENOVIA email address to receive a single-use 15-minute recovery token.'
+                : 'Masukkan alamat email akun PRENOVIA Anda untuk menerima token pemulihan sekali pakai yang berlaku 15 menit.'}
             </p>
           </div>
 
@@ -105,8 +106,8 @@ export const ForgotPasswordPage: React.FC = () => {
                 <div className="p-3.5 rounded-xl bg-[#E9DFEA]/50 border border-[#E6DED8] text-xs text-[#51464B] space-y-1">
                   <p>
                     {isEn
-                      ? 'Local recovery token (valid 15 min):'
-                      : 'Token pemulihan lokal (berlaku 15 menit):'}
+                      ? 'Local recovery token (valid 15 min, single-use):'
+                      : 'Token pemulihan lokal (berlaku 15 menit, sekali pakai):'}
                   </p>
                   <p className="font-mono-tabular font-semibold break-all">{demoToken}</p>
                 </div>
@@ -128,6 +129,18 @@ export const ForgotPasswordPage: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="forgot-website">Website</label>
+                <input
+                  id="forgot-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypotWebsite}
+                  onChange={(e) => setHoneypotWebsite(e.target.value)}
+                />
+              </div>
+
               <div>
                 <label htmlFor="forgot-email" className="block text-sm font-medium text-[#51464B] mb-1.5">
                   {isEn ? 'Registered Email' : 'Alamat Email Terdaftar'}

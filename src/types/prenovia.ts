@@ -46,6 +46,59 @@ export interface UserProfile {
   emailVerified: boolean;
   journeyStage: 'fertility' | 'planning' | 'pregnant' | 'postpartum';
   createdAt: string;
+  role?: 'member' | 'admin';
+  mfaEnabled?: boolean;
+}
+
+export interface ActiveSessionInfo {
+  id: string;
+  userAgentSummary: string;
+  rememberSession: boolean;
+  createdAt: string;
+  lastSeenAt: string;
+  idleExpiresAt: string;
+  absoluteExpiresAt: string;
+  isCurrent: boolean;
+}
+
+export interface AdaptiveChallengePayload {
+  challengeToken: string;
+  promptId: string;
+  promptEn: string;
+  expiresInSeconds: number;
+}
+
+export interface SecurityEventDto {
+  id: string;
+  eventType: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  route: string;
+  alertTriggered: boolean;
+  createdAt: string;
+  details: Record<string, unknown>;
+}
+
+export interface SecurityDashboardSummaryDto {
+  metrics: {
+    totalEvents24h: number;
+    highCriticalAlerts24h: number;
+    failedLogins24h: number;
+    activeLockouts: number;
+    activeSessionsCount: number;
+    encryptedHealthRecordsCount: number;
+    mfaEnabledUsersCount: number;
+    totalUsersCount: number;
+  };
+  recentEvents: SecurityEventDto[];
+  adminBootstrapRequired?: boolean;
+}
+
+export interface SyncHealthRecordItem {
+  id: string;
+  recordType: 'fertility_cycle' | 'pregnancy_log' | 'birth_checklist' | 'daily_notes';
+  data: Record<string, unknown>;
+  updatedAt: string;
+  createdAt: string;
 }
 
 export interface CommunityPost {
