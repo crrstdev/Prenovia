@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ApiClientError, getApiBaseUrl } from '../api/client';
 import { contactService } from '../services/contactService';
 
 export type NetworkHealth = 'online' | 'backend_unreachable' | 'browser_offline';
@@ -17,7 +18,14 @@ export function useNetworkStatus() {
     try {
       await contactService.checkHealth();
       setStatus('online');
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        console.warn('[PRENOVIA] Health check failed:', {
+          baseUrl: getApiBaseUrl(),
+          status: err.status,
+          message: err.message,
+        });
+      }
       setStatus('backend_unreachable');
     } finally {
       setLastCheckedAt(Date.now());

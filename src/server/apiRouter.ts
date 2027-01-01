@@ -364,13 +364,6 @@ export function createApiRouter(): express.Router {
     scopeName: 'general',
   });
 
-  router.use(generalLimiter);
-  router.use(csrfProtectionMiddleware);
-  router.use((req, _res, next) => {
-    detectAttackIndicators(req);
-    next();
-  });
-
   router.get('/health', (req: Request, res: Response) => {
     if (!req.cookies?.prenovia_csrf) {
       issueCsrfToken(req, res);
@@ -383,6 +376,13 @@ export function createApiRouter(): express.Router {
         timestamp: new Date().toISOString(),
       },
     });
+  });
+
+  router.use(generalLimiter);
+  router.use(csrfProtectionMiddleware);
+  router.use((req, _res, next) => {
+    detectAttackIndicators(req);
+    next();
   });
 
   router.get('/auth/challenge', (req: Request, res: Response) => {

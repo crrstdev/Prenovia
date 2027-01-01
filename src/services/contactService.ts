@@ -20,8 +20,8 @@ export const contactService = {
   checkHealth() {
     return apiRequest<{ status: string; timestamp: string }>('/health', {
       method: 'GET',
-      timeoutMs: 4000,
-      retryCount: 0,
+      timeoutMs: 8000,
+      retryCount: 1,
       skipAuthRefresh: true,
     });
   },
