@@ -1,8 +1,19 @@
 import crypto from 'node:crypto';
-import argon2 from 'argon2';
+import { argon2idAsync } from '@noble/hashes/argon2.js';
 
 // Isolated fallback keys in memory only (never stored in SQLite DB or source files)
 const EPHEMERAL_ENCRYPTION_KEY = crypto.randomBytes(32);
+
+function getArgon2Config(): { m: number; t: number; p: number } {
+  const memEnv = Number(process.env.ARGON2_MEMORY_COST || 19456);
+  const timeEnv = Number(process.env.ARGON2_TIME_COST || 2);
+  const parEnv = Number(process.env.ARGON2_PARALLELISM || 1);
+  return {
+    m: Number.isFinite(memEnv) && memEnv >= 19456 ? memEnv : 19456,
+    t: Number.isFinite(timeEnv) && timeEnv >= 2 ? timeEnv : 2,
+    p: Number.isFinite(parEnv) && parEnv >= 1 ? parEnv : 1,
+  };
+}
 
 function getEncryptionKey(): Buffer {
   const raw = process.env.ENCRYPTION_KEY?.trim();
@@ -18,23 +29,26 @@ function getEncryptionKey(): Buffer {
     } catch {
       // fall through to HKDF
     }
-    return Buffer.from(crypto.hkdfSync('sha256', Buffer.from(raw, 'utf8'), Buffer.from('prenovia-aes-salt'), Buffer.from('health-data-v1'), 32));
+    return Buffer.from(
+      crypto.hkdfSync(
+        'sha256',
+        Buffer.from(raw, 'utf8'),
+        Buffer.from('prenovia-aes-salt'),
+        Buffer.from('health-data-v1'),
+        32,
+      ),
+    );
   }
   return EPHEMERAL_ENCRYPTION_KEY;
 }
 
 export async function hashPasswordArgon2id(password: string): Promise<string> {
-  const memCost = Number(process.env.ARGON2_MEMORY_COST || 65536);
-  const timeCost = Number(process.env.ARGON2_TIME_COST || 3);
-  const parallelism = Number(process.env.ARGON2_PARALLELISM || 1);
-
-  return argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: Number.isFinite(memCost) && memCost >= 19456 ? memCost : 65536,
-    timeCost: Number.isFinite(timeCost) && timeCost >= 2 ? timeCost : 3,
-    parallelism: Number.isFinite(parallelism) && parallelism >= 1 ? parallelism : 1,
-    hashLength: 32,
-  });
+  const { m, t, p } = getArgon2Config();
+  const salt = crypto.randomBytes(16);
+  const derived = await argon2idAsync(password, salt, { m, t, p, dkLen: 32 });
+  const saltB64 = salt.toString('base64').replace(/=+$/g, '');
+  const hashB64 = Buffer.from(derived).toString('base64').replace(/=+$/g, '');
+  return `$argon2id$v=19$m=${m},t=${t},p=${p}$${saltB64}$${hashB64}`;
 }
 
 export async function verifyPasswordHash(
@@ -45,11 +59,39 @@ export async function verifyPasswordHash(
     return { valid: false, needsRehash: false };
   }
 
-  // Modern Argon2id hash
+  // Standard PHC Argon2id hash: $argon2id$v=19$m=<m>,t=<t>,p=<p>$<salt>$<hash>
   if (storedHash.startsWith('$argon2id$')) {
     try {
-      const valid = await argon2.verify(storedHash, password);
-      const needsRehash = valid ? argon2.needsRehash(storedHash) : false;
+      const parts = storedHash.split('$');
+      if (parts.length !== 6) {
+        return { valid: false, needsRehash: false };
+      }
+      const paramPairs = Object.fromEntries(
+        parts[3].split(',').map((kv) => {
+          const [k, v] = kv.split('=');
+          return [k, Number(v)];
+        }),
+      );
+      const m = Number(paramPairs.m);
+      const t = Number(paramPairs.t);
+      const p = Number(paramPairs.p);
+      if (!Number.isFinite(m) || !Number.isFinite(t) || !Number.isFinite(p) || m < 1024 || t < 1 || p < 1) {
+        return { valid: false, needsRehash: false };
+      }
+
+      const salt = Buffer.from(parts[4], 'base64');
+      const expected = Buffer.from(parts[5], 'base64');
+      if (salt.length < 8 || expected.length < 16) {
+        return { valid: false, needsRehash: false };
+      }
+
+      const actual = Buffer.from(
+        await argon2idAsync(password, salt, { m, t, p, dkLen: expected.length }),
+      );
+      const valid =
+        actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+      const target = getArgon2Config();
+      const needsRehash = valid && (m < target.m || t < target.t || p < target.p);
       return { valid, needsRehash };
     } catch {
       return { valid: false, needsRehash: false };
