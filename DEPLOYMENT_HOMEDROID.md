@@ -67,3 +67,23 @@ NODE_ENV=production PORT=3000 HOST=0.0.0.0 npm start
 2. Perbarui `APP_URL`, `CLIENT_ORIGIN`, dan `VITE_API_BASE_URL` ke URL HTTPS domain resmi.
 3. Aktifkan `COOKIE_SECURE="auto"` dan `ALLOW_DEMO_VERIFICATION="false"` (sambungkan pengirim email verifikasi/reset kata sandi produksi).
 4. Pastikan folder `DATA_DIR` berada di lokasi persisten yang rutin dicadangkan.
+
+---
+
+## 5. Catatan Build Homedroid (`bun install` / `EACCES`)
+
+Repositori ini sudah menyertakan `bunfig.toml` dengan konfigurasi:
+```toml
+[install]
+linker = "hoisted"
+backend = "copyfile"
+saveLockfile = false
+```
+Setelan tersebut mencegah Bun memanggil `hardlink`/`symlink` terisolasi yang kerap diblokir dengan error `EACCES: Permission denied` pada filesystem Android/PRoot (`/srv/...`). Jika deploy sebelumnya terhenti setengah jalan dan meninggalkan sisa folder terkunci di server Homedroid, hapus folder `node_modules` lama lalu jalankan instalasi ulang:
+
+```bash
+rm -rf /srv/prenovia/node_modules
+bun install
+bun run build
+```
+
